@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nosso Cantinho</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f6ebdd;--card:#fffaf2;--ink:#4a362b;--mut:#9b8573;--line:#ecd9c3;--acc:#6b8f71;--acc2:#d98a66;--soft:#efe6cf;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1712;--card:#2a1f18;--ink:#f4e6d4;--mut:#b49a83;--line:#43322a;--acc:#9fc79a;--acc2:#f0a07a;--soft:#33402f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1712;--card:#2a1f18;--ink:#f4e6d4;--mut:#b49a83;--line:#43322a;--acc:#9fc79a;--acc2:#f0a07a;--soft:#33402f;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(circle at 12% 0%,var(--soft),transparent 45%),var(--bg);color:var(--ink);font:15px/1.5 'Nunito',system-ui,sans-serif;min-height:100%}
+.w{max-width:880px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 28px 'Fraunces',Georgia,serif;margin:0}
+h2{font:600 20px 'Fraunces',Georgia,serif;margin:22px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill,.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:99px;font:inherit;cursor:pointer}
+.pill.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tabs{display:flex;gap:4px;margin:18px 0 6px;border-bottom:1px solid var(--line)}
+.tab{border:0;border-radius:10px 10px 0 0;background:none;color:var(--mut);font-weight:500;padding:10px 16px}
+.tab.on{color:var(--ink);box-shadow:inset 0 -3px var(--acc2)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 18px;box-shadow:0 8px 22px rgba(120,80,40,.09)}
+.k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.big{font:600 24px 'Fraunces',Georgia,serif;margin-top:2px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .n{flex:1;min-width:120px;font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-width:0}
+input[type=number]{width:110px}
+.btn{background:var(--acc);color:var(--bg);border:0;border-radius:99px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.g{background:none;color:var(--mut);border:1px solid var(--line);font-weight:500}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:18px}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc)}
+.chip.v{background:#f8e4dd;color:#b4472f}
+@media (prefers-color-scheme:dark){.chip.v{background:#4a2a21;color:#f3a591}}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+.goals{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.goal{padding:0;overflow:hidden}
+.goal .im{height:130px;background:var(--soft) center/cover;display:grid;place-items:center;font-size:42px}
+.goal .b{padding:12px 14px}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mut);font-weight:500;font-size:12px}
+.ok{color:var(--acc);font-weight:700}.bad{color:var(--acc2);font-weight:700}
+.sc{overflow-x:auto}
+svg text{fill:var(--mut);font:11px 'Nunito',sans-serif}
+.empty{padding:18px;text-align:center;color:var(--mut)}
+.login-box{max-width:380px;margin:60px auto;text-align:center}
+.login-box form{display:flex;flex-direction:column;gap:12px;margin-top:18px;text-align:left}
+.login-box input{width:100%}
+.err{color:#b4472f;font-size:13px;margin-top:6px}
+.sync{font-size:11px;color:var(--acc);margin-left:6px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+// === CONFIGURAÇÃO DO SUPABASE ===
+const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+const SUPABASE_ANON_KEY = 'SUA-CHAVE-ANON-PUBLICA';
+const ROW_ID = 'casal_principal';
+// ================================
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{v=String(v).trim();const n=v.includes(',')?parseFloat(v.replace(/\./g,'').replace(',','.')):parseFloat(v);return isNaN(n)?0:n};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const KEY='nosso-caixa-v1';
+
+let S={names:{a:'Lívia',b:'Evaldo'},caixa:[],goals:[],plan:{a:0,b:0,h:12}};
+let session=null, view='nos', tab='caixa', namesOpen=false, img=null, authErr='', syncStatus='conectando...';
+
+try{const l=localStorage.getItem(KEY);if(l)S=Object.assign(S,JSON.parse(l))}catch(e){}
+
+const own=o=>o==='c'?'Casal':S.names[o];
+const f=x=>view==='nos'||x.o===view;
+
+async function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!session)return;
+  syncStatus='salvando...';
+  updateSyncBadge();
+  const { error } = await sb
+    .from('nosso_cantinho')
+    .update({ dados: S, updated_at: new Date().toISOString() })
+    .eq('id', ROW_ID);
+  syncStatus = error ? 'erro ao salvar' : 'salvo ✓';
+  updateSyncBadge();
+}
+
+function updateSyncBadge(){
+  const el=document.getElementById('sync-badge');
+  if(el) el.textContent = syncStatus;
+}
+
+async function initData(){
+  // 1. Busca os dados iniciais do Supabase
+  const { data, error } = await sb
+    .from('nosso_cantinho')
+    .select('dados')
+    .eq('id', ROW_ID)
+    .single();
+
+  if(data && data.dados){
+    S = Object.assign(S, data.dados);
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    syncStatus='sincronizado ✓';
+    render();
+  } else if (!error) {
+    await save();
+  }
+
+  // 2. Escuta alterações em tempo real feitas pelo outro perfil
+  sb.channel('cantinho-realtime')
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'nosso_cantinho',
+      filter: `id=eq.${ROW_ID}`
+    }, payload => {
+      if(payload.new && payload.new.dados){
+        S = Object.assign(S, payload.new.dados);
+        try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+        syncStatus='atualizado agora ✓';
+        if(!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName)){
+          render();
+        }
+      }
+    })
+    .subscribe();
+}
+
+function renderLogin(){
+  const a=document.getElementById('app');
+  a.innerHTML=`<div class="card login-box">
+    <h1>Nosso Cantinho 🏡</h1>
+    <div class="mut" style="margin-top:4px">Acesso exclusivo · Lívia &amp; Evaldo</div>
+    <form id="login-form">
+      <label style="font-size:12px;color:var(--mut)">E-mail
+        <input type="email" id="lemail" required placeholder="seu@email.com">
+      </label>
+      <label style="font-size:12px;color:var(--mut)">Senha
+        <input type="password" id="lpass" required placeholder="••••••••">
+      </label>
+      ${authErr?`<div class="err">${esc(authErr)}</div>`:''}
+      <button type="submit" class="btn" style="margin-top:6px">Entrar no cantinho</button>
+    </form>
+  </div>`;
+
+  document.getElementById('login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    authErr = '';
+    const email = document.getElementById('lemail').value.trim();
+    const password = document.getElementById('lpass').value;
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if(error){
+      authErr = 'E-mail ou senha inválidos.';
+      renderLogin();
+    } else {
+      session = data.session;
+      await initData();
+      render();
+    }
+  };
+}
+
+function render(){
+ if(!session){ renderLogin(); return; }
+ const a=document.getElementById('app');
+ a.innerHTML=`<div class="top"><div><h1>Nosso Cantinho 🏡</h1><div class="mut">${esc(S.names.a)} &amp; ${esc(S.names.b)} · nosso dinheirinho, nossos sonhos ✨ <span class="sync" id="sync-badge">${syncStatus}</span></div></div>
+ <div class="pills">${[['nos','Nós dois'],['a',S.names.a],['b',S.names.b]].map(([k,n])=>`<button class="pill ${view===k?'on':''}" data-act="view" data-v="${k}">${esc(n)}</button>`).join('')}
+ <button class="pill" data-act="names" title="Editar nomes">✎</button>
+ <button class="pill" data-act="logout" title="Sair">Sair</button></div></div>
+ ${namesOpen?`<div class="form"><label>Perfil 1<input data-ch="name" data-k="a" value="${esc(S.names.a)}"></label><label>Perfil 2<input data-ch="name" data-k="b" value="${esc(S.names.b)}"></label></div>`:''}
+ <div class="tabs">${[['caixa','🫙 Caixa'],['obj','🌱 Objetivos'],['time','🗓️ Timeline']].map(([k,n])=>`<button class="tab ${tab===k?'on':''}" data-act="tab" data-v="${k}">${n}</button>`).join('')}</div>
+ ${tab==='caixa'?caixa():tab==='obj'?objs():timeline()}`;
+}
+const ownerSel=id=>view==='nos'?`<label>De quem<select id="${id}"><option value="c">Casal</option><option value="a">${esc(S.names.a)}</option><option value="b">${esc(S.names.b)}</option></select></label>`:'';
+const ownerVal=id=>view==='nos'?document.getElementById(id).value:view;
+
+function caixa(){
+ const it=S.caixa.filter(f),sum=t=>it.filter(x=>!t||x.t===t).reduce((s,x)=>s+x.v,0);
+ return `<div class="grid" style="margin-top:14px"><div class="card"><div class="k">Total no caixa</div><div class="big">${brl(sum())}</div></div>
+ <div class="card"><div class="k">Renda fixa</div><div class="big">${brl(sum('fixa'))}</div></div>
+ <div class="card"><div class="k">Renda variável</div><div class="big">${brl(sum('var'))}</div></div></div>
+ <h2>🫙 Nosso potinho</h2><div class="card">${it.length?it.map(x=>`<div class="row"><span class="n">${esc(x.n)}</span><span class="chip">${esc(own(x.o))}</span>
+ <select data-ch="cxt" data-id="${x.id}"><option value="fixa" ${x.t==='fixa'?'selected':''}>Renda fixa</option><option value="var" ${x.t==='var'?'selected':''}>Renda variável</option></select>
+ <input type="number" step="0.01" data-ch="cxv" data-id="${x.id}" value="${x.v}"><button class="x" data-act="delcx" data-id="${x.id}" title="Remover">×</button></div>`).join(''):'<div class="empty">Nada por aqui ainda. Adicione abaixo o que vocês têm.</div>'}
+ <div class="form"><label>Nome<input id="cn" placeholder="Ex.: CDB, Salário, Freela"></label>
+ <label>Tipo<select id="ct"><option value="fixa">Renda fixa</option><option value="var">Renda variável</option></select></label>
+ <label>Valor (R$)<input id="cv" type="number" step="0.01" style="width:120px"></label>${ownerSel('co')}
+ <button class="btn" data-act="addcx">Adicionar</button></div></div>`;
+}
+function objs(){
+ const gs=S.goals.filter(f);
+ return `<h2>🌱 Nossos sonhos</h2>${gs.length?`<div class="goals">${gs.map(g=>{const p=Math.min(100,g.v?g.s/g.v*100:0);
+ return `<div class="card goal"><div class="im" ${g.i?`style="background-image:url('${g.i}')"`:''}>${g.i?'':'🌼'}</div><div class="b">
+ <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><button class="x" data-act="delg" data-id="${g.id}" title="Remover">×</button></div>
+ <span class="chip">${esc(own(g.o))}</span>
+ <div class="bar"><i style="width:${p}%"></i></div>
+ <div class="mut">${brl(g.s)} de ${brl(g.v)} · ${p.toFixed(0)}%${p>=100?' 🎉':''}${g.d?' · prazo '+esc(mlabel(g.d)):''}</div>
+ <div class="form" style="margin-top:8px"><input type="number" step="0.01" id="d${g.id}" placeholder="R$" style="width:90px"><button class="btn" data-act="dep" data-id="${g.id}" data-s="1">+ Guardar</button><button class="btn g" data-act="dep" data-id="${g.id}" data-s="-1">Retirar</button></div></div></div>`}).join('')}</div>`:'<div class="card empty">Ainda não há objetivos neste perfil.</div>'}
+ <h2>✨ Um sonho novo</h2><div class="card"><div class="form" style="margin-top:0"><label>Nome<input id="gn" placeholder="Ex.: Viagem, Apartamento"></label>
+ <label>Valor da meta (R$)<input id="gv" type="number" step="0.01" style="width:130px"></label>
+ <label>Já guardado (R$)<input id="gs" type="number" step="0.01" style="width:120px"></label>
+ <label>Prazo (opcional)<input id="gd" type="month"></label>${ownerSel('go')}
+ <label>Imagem<input id="gi" type="file" accept="image/*" data-ch="img"></label><span class="mut" id="imgok"></span>
+ <button class="btn" data-act="addg">Criar objetivo</button></div></div>`;
+}
+const mlabel=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})};
+function timeline(){
+ const h=S.plan.h||12,pa=S.plan.a||0,pb=S.plan.b||0,X=view==='nos'?pa+pb:view==='a'?pa:pb;
+ const gs=S.goals.filter(f),now=new Date();let cum=0;
+ const rows=gs.map(g=>{const rem=Math.max(0,g.v-g.s);cum+=rem;let m=rem===0?0:X>0?Math.ceil(cum/X):null,dl=null;
+  if(g.d){const[y,mo]=g.d.split('-').map(Number);dl=(y-now.getFullYear())*12+(mo-1-now.getMonth())}
+  return{g,rem,cum,m,dl}});
+ const maxC=Math.max(0,...rows.map(r=>r.cum)),ymax=Math.max(X*h,maxC,1)*1.08;
+ const W=640,H=300,l=64,r=16,t=16,b=30,xs=m=>l+(W-l-r)*m/h,ys=v=>t+(H-t-b)*(1-v/ymax);
+ const k=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1).replace('.',',')+' mil':Math.round(v);
+ let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:480px">`;
+ for(let i=0;i<=4;i++){const v=ymax/1.08*i/4;svg+=`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${l-6}" y="${ys(v)+4}" text-anchor="end">${k(v)}</text>`}
+ const step=Math.max(1,Math.round(h/6));for(let m=0;m<=h;m+=step)svg+=`<text x="${xs(m)}" y="${H-8}" text-anchor="middle">${m}m</text>`;
+ rows.forEach(o=>{const y=ys(o.cum),hit=o.m!=null&&o.m<=h;svg+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="${hit?'var(--acc)':'var(--mut)'}" stroke-dasharray="4 4" opacity=".7"/><text x="${W-r}" y="${y-4}" text-anchor="end">${esc(o.g.n)}</text>`;
+  if(hit&&o.m>0)svg+=`<circle cx="${xs(o.m)}" cy="${y}" r="5" fill="var(--acc)"/>`});
+ if(X>0)svg+=`<polyline fill="none" stroke="var(--acc2)" stroke-width="3" points="${Array.from({length:h+1},(_,m)=>xs(m)+','+ys(X*m)).join(' ')}"/>`;
+ svg+='</svg>';
+ const inp=(key,n)=>`<label>${esc(n)} guarda por mês (R$)<input type="number" step="0.01" data-ch="plan" data-k="${key}" value="${S.plan[key]||''}" style="width:150px"></label>`;
+ const st=o=>{if(o.rem===0)return'<span class="ok">✓ já atingida</span>';if(o.m==null)return'<span class="mut">—</span>';
+  const when=new Date(now.getFullYear(),now.getMonth()+o.m,1).toLocaleDateString('pt-BR',{month:'short',year:'numeric'});
+  const ok=o.dl==null?'':o.m<=o.dl?' <span class="ok">✓ no prazo</span>':' <span class="bad">✗ depois do prazo</span>';
+  return `${when} (${o.m} ${o.m===1?'mês':'meses'})${ok}`};
+ return `<h2>Projeção</h2><div class="card"><div class="form" style="margin-top:0">${view!=='b'?inp('a',S.names.a):''}${view!=='a'?inp('b',S.names.b):''}
+ <label>Horizonte<select data-ch="h">${[6,12,24,36,60].map(n=>`<option value="${n}" ${n===h?'selected':''}>${n} meses</option>`).join('')}</select></label></div>
+ ${X>0?`<p>Guardando <b>${brl(X)}</b> por mês, em ${h} meses serão <b>${brl(X*h)}</b> a mais.</p><div class="sc">${svg}</div>
+ <div class="mut">Linha laranja: quanto vocês guardam ao longo do tempo. Linhas tracejadas: quanto falta somado até cada objetivo, na ordem da lista.</div>`:'<div class="empty">Informe quanto guardam por mês para ver a projeção.</div>'}</div>
+ <h2>Metas cumpridas?</h2><div class="card">${rows.length?`<table><tr><th>Objetivo</th><th>Falta</th><th>Alcançado em</th></tr>${rows.map(o=>`<tr><td>${esc(o.g.n)}</td><td>${brl(o.rem)}</td><td>${st(o)}</td></tr>`).join('')}</table>`:'<div class="empty">Crie objetivos para acompanhar aqui.</div>'}</div>`;
+}
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const d=el.dataset,v=id=>document.getElementById(id);
+ switch(d.act){
+ case'view':view=d.v;break;case'tab':tab=d.v;break;case'names':namesOpen=!namesOpen;break;
+ case'logout':await sb.auth.signOut();session=null;render();return;
+ case'addcx':{const n=v('cn').value.trim(),x=num(v('cv').value);if(!n)return;S.caixa.push({id:uid(),n,t:v('ct').value,v:x,o:ownerVal('co')});save();break}
+ case'delcx':S.caixa=S.caixa.filter(x=>x.id!==d.id);save();break;
+ case'addg':{const n=v('gn').value.trim(),x=num(v('gv').value);if(!n||!x)return;S.goals.push({id:uid(),n,v:x,s:num(v('gs').value),d:v('gd').value,o:ownerVal('go'),i:img});img=null;save();break}
+ case'delg':S.goals=S.goals.filter(x=>x.id!==d.id);save();break;
+ case'dep':{const x=num(v('d'+d.id).value),g=S.goals.find(g=>g.id===d.id);if(!g||!x)return;g.s=Math.max(0,g.s+x*Number(d.s));save();break}
+ }render()});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;if(!d.ch)return;
+ if(d.ch==='img'){const fl=el.files[0];if(!fl)return;const im=new Image(),u=URL.createObjectURL(fl);
+  im.onload=()=>{const c=document.createElement('canvas');c.width=360;c.height=220;const x=c.getContext('2d'),r=Math.max(360/im.width,220/im.height),w=im.width*r,h=im.height*r;
+   x.drawImage(im,(360-w)/2,(220-h)/2,w,h);img=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);document.getElementById('imgok').textContent='imagem pronta ✓'};im.src=u;return}
+ if(d.ch==='name'){S.names[d.k]=el.value.trim()||S.names[d.k]}
+ if(d.ch==='cxt')S.caixa.find(x=>x.id===d.id).t=el.value;
+ if(d.ch==='cxv')S.caixa.find(x=>x.id===d.id).v=num(el.value);
+ if(d.ch==='plan')S.plan[d.k]=num(el.value);
+ if(d.ch==='h')S.plan.h=Number(el.value);
+ save();render()});
+
+// Verifica sessão ativa ao abrir a página
+(async()=>{
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  if(session) await initData();
+  render();
+})();
+</script></body></html>
